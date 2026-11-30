@@ -8,7 +8,6 @@ items:
     title_icon: /media/icon/mail.svg
     value: |-
       Professor: dhpark@dgist.ac.kr
-      Lab: isllab@dgist.ac.kr
       Lab Head: taewonseo@dgist.ac.kr
 
   - name: Address
