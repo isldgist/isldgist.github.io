@@ -60,17 +60,19 @@
     display: none;
   }
 
-  .publication-link-icons {
+  .publication-footer {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.45rem;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
   }
 
-  .publication-link-icons-floating {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 2;
+  .publication-link-icons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    margin-left: auto;
   }
 
   .publication-link-icon {
@@ -120,8 +122,6 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     min-width: 0;
-    margin-top: 0;
-    margin-bottom: 0.5rem;
   }
 
   .publication-authors,
@@ -129,17 +129,18 @@
     margin-bottom: 0.6rem;
   }
 
-  .publication-category-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 2;
-    white-space: nowrap;
+  .publication-heading,
+  .publication-categories {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
   }
 
-  .publication-category-conference {
+  .publication-category-badge {
     background-color: #3b82f6;
     color: #ffffff;
+    white-space: nowrap;
   }
 
   .publication-category-journal {
@@ -165,7 +166,11 @@
   }
 
   .publication-title {
-    padding-right: 7.2rem;
+    flex: 1 1 12rem;
+  }
+
+  .publication-categories {
+    margin-left: auto;
   }
   
   /* Scroll animation styles */
@@ -204,8 +209,10 @@
       <button class="filter-btn active" data-filter="category" data-value="all">All</button>
       <button class="filter-btn" data-filter="category" data-value="conference">Conference</button>
       <button class="filter-btn" data-filter="category" data-value="journal">Journal</button>
+      {{/*
       <button class="filter-btn" data-filter="category" data-value="domestic">Domestic</button>
       <button class="filter-btn" data-filter="category" data-value="patent">Patent</button>
+      */}}
     </div>
   </div>
 
@@ -215,51 +222,49 @@
   <!-- Publications Grid -->
   <div class="grid grid-cols-1 gap-4" id="publications-grid">
   {{ $publications := sort (site.Data.publications.publications | default (slice)) "date" "desc" }}
+  {{ $researchTitles := dict }}
+  {{ range site.Data.research }}
+    {{ $researchTitles = merge $researchTitles (dict .slug .title) }}
+  {{ end }}
   {{ $prevYear := "" }}
   {{ range $index, $item := $publications }}
     {{ $year := "" }}
     {{ $paper := $item.paper | default "" }}
+    {{ $arxiv := $item.arxiv | default "" }}
     {{ $supp := $item.supp | default "" }}
     {{ $page := $item.page | default "" }}
     {{ $code := $item.code | default "" }}
     {{ $link := $item.link | default "" }}
     {{ with $item.links }}
       {{ $paper = .paper | default $paper }}
+      {{ $arxiv = .arxiv | default $arxiv }}
       {{ $supp = .supp | default $supp }}
       {{ $page = .page | default $page }}
       {{ $code = .code | default $code }}
       {{ $link = .link | default $link }}
     {{ end }}
-    {{ $hasKeywords := or $item.method (or $item.domain $item.task) }}
+    {{ $tags := slice }}
+    {{ range $item.tags }}
+      {{ with index $researchTitles . }}
+        {{ $tags = $tags | append . }}
+      {{ end }}
+    {{ end }}
     {{ $paper = trim (printf "%v" $paper) " \t\r\n" }}
+    {{ $arxiv = trim (printf "%v" $arxiv) " \t\r\n" }}
     {{ $supp = trim (printf "%v" $supp) " \t\r\n" }}
     {{ $page = trim (printf "%v" $page) " \t\r\n" }}
     {{ $code = trim (printf "%v" $code) " \t\r\n" }}
     {{ $link = trim (printf "%v" $link) " \t\r\n" }}
     {{ $hasPaper := ne $paper "" }}
+    {{ $hasArxiv := ne $arxiv "" }}
     {{ $hasSupp := ne $supp "" }}
     {{ $hasPage := ne $page "" }}
     {{ $hasCode := ne $code "" }}
     {{ $hasLink := ne $link "" }}
-    {{ $hasLinks := or $hasPaper (or $hasSupp (or $hasPage (or $hasCode $hasLink))) }}
-    {{ $category := "" }}
-    {{ $categoryFilterKey := "other" }}
-    {{ $categoryClass := "publication-category-conference" }}
-    {{ if $item.category }}
-      {{ $category = (title (replace (replace (lower $item.category) "-" " ") "_" " ")) }}
-      {{ $categoryKey := lower $item.category }}
-      {{ $categoryFilterKey = $categoryKey }}
-      {{ if eq $categoryKey "journal" }}
-        {{ $categoryClass = "publication-category-journal" }}
-      {{ else if eq $categoryKey "domestic" }}
-        {{ $categoryClass = "publication-category-domestic" }}
-      {{ else if eq $categoryKey "patent" }}
-        {{ $categoryClass = "publication-category-patent" }}
-      {{ else if eq $categoryKey "preprint" }}
-        {{ $categoryClass = "publication-category-preprint" }}
-      {{ else if eq $categoryKey "conference" }}
-        {{ $categoryClass = "publication-category-conference" }}
-      {{ end }}
+    {{ $hasLinks := or $hasPaper $hasArxiv $hasSupp $hasPage $hasCode $hasLink }}
+    {{ $categories := $item.categories | default (slice) }}
+    {{ if and (not $categories) $item.category }}
+      {{ $categories = slice $item.category }}
     {{ end }}
     {{ if $item.date }}
       {{ $year = ($item.date | time.Format "2006") }}
@@ -278,18 +283,26 @@
     <div 
       class="publication-card bg-white dark:bg-gray-800 rounded-lg shadow-md px-6 pt-3 pb-6 hover:shadow-lg transition-shadow"
       data-year="{{ $year }}"
-      data-category="{{ $categoryFilterKey }}"
+      data-category="{{ lower (delimit $categories " ") }}"
       data-title="{{ lower $item.title }}"
       data-authors="{{ lower (delimit $item.authors " ") }}"
       data-venue="{{ lower (printf "%v" ($item.venue | default "")) }}"
+      data-tags="{{ lower (delimit $tags " ") }}"
       data-method="{{ lower (printf "%v" ($item.method | default "")) }}"
       data-domain="{{ lower (printf "%v" ($item.domain | default "")) }}"
       data-task="{{ lower (printf "%v" ($item.task | default "")) }}"
     >
-      {{ if $category }}
-        <span class="publication-category-badge inline-block px-3 py-1 text-xs md:text-sm font-semibold rounded-full {{ $categoryClass }}">{{ $category }}</span>
-      {{ end }}
-      <h3 class="publication-title font-semibold mb-2 text-gray-900 dark:text-gray-100" style="font-size: 17px;">{{ $item.title }}</h3>
+      <div class="publication-heading">
+        <h3 class="publication-title font-semibold mb-2 text-gray-900 dark:text-gray-100" style="font-size: 17px;">{{ $item.title }}</h3>
+        {{ with $categories }}
+          <div class="publication-categories">
+            {{ range . }}
+              {{ $categoryKey := lower . }}
+              <span class="publication-category-badge inline-block px-3 py-1 text-xs md:text-sm font-semibold rounded-full publication-category-{{ $categoryKey }}">{{ title (replace (replace $categoryKey "-" " ") "_" " ") }}</span>
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
       {{ if $item.authors }}
         <div class="publication-authors text-sm text-gray-600 dark:text-gray-400">
           {{ delimit $item.authors ", " }}
@@ -308,54 +321,51 @@
           </span>
         </div>
       {{ end }}
-      {{ if $hasKeywords }}
-        <div class="publication-keywords">
-          {{ if $item.task }}
-            <span class="inline-block px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-md">
-              {{ $item.task }}
-            </span>
-          {{ end }}
-          {{ if $item.method }}
-            <span class="inline-block px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-md">
-              {{ $item.method }}
-            </span>
-          {{ end }}
-          {{ if $item.domain }}
-            <span class="inline-block px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-md">
-              {{ $item.domain }}
-            </span>
-          {{ end }}
-        </div>
-      {{ end }}
-      {{ if $hasLinks }}
-        <div class="publication-link-icons publication-link-icons-floating">
-          {{ if $hasPaper }}
-            <a href="{{ $paper }}" target="_blank" rel="noopener noreferrer" aria-label="Paper" class="publication-link-icon">
-              <img src="{{ "media/icon/paper.svg" | relURL }}" alt="Paper">
-            </a>
-          {{ end }}
-          {{ if $hasSupp }}
-            <a href="{{ $supp }}" target="_blank" rel="noopener noreferrer" aria-label="Supplementary" class="publication-link-icon">
-              <img src="{{ "media/icon/supp.svg" | relURL }}" alt="Supplementary">
-            </a>
-          {{ end }}
-          {{ if $hasPage }}
-            <a href="{{ $page }}" target="_blank" rel="noopener noreferrer" aria-label="Page" class="publication-link-icon">
-              <img src="{{ "media/icon/homepage.svg" | relURL }}" alt="Page">
-            </a>
-          {{ end }}
-          {{ if $hasCode }}
-            <a href="{{ $code }}" target="_blank" rel="noopener noreferrer" aria-label="Code" class="publication-link-icon">
-              <img src="{{ "media/icon/github.svg" | relURL }}" alt="Code">
-            </a>
-          {{ end }}
-          {{ if $hasLink }}
-            <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="Link" class="publication-link-icon">
-              <img src="{{ "media/icon/link.svg" | relURL }}" alt="Link">
-            </a>
-          {{ end }}
-        </div>
-      {{ end }}
+      <div class="publication-footer">
+        {{ with $tags }}
+          <div class="publication-keywords">
+            {{ range . }}
+              <span class="inline-block px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/30 rounded-md">
+                {{ . }}
+              </span>
+            {{ end }}
+          </div>
+        {{ end }}
+        {{ if $hasLinks }}
+          <div class="publication-link-icons">
+            {{ if $hasPaper }}
+              <a href="{{ $paper }}" target="_blank" rel="noopener noreferrer" aria-label="Paper" class="publication-link-icon">
+                <img src="{{ (resources.Get "media/icon/paper.svg" | fingerprint).RelPermalink }}" alt="">
+              </a>
+            {{ end }}
+            {{ if $hasSupp }}
+              <a href="{{ $supp }}" target="_blank" rel="noopener noreferrer" aria-label="Supplementary" class="publication-link-icon">
+                <img src="{{ (resources.Get "media/icon/supp.svg" | fingerprint).RelPermalink }}" alt="">
+              </a>
+            {{ end }}
+            {{ if $hasArxiv }}
+              <a href="{{ $arxiv }}" target="_blank" rel="noopener noreferrer" aria-label="arXiv" class="publication-link-icon">
+                <img src="{{ (resources.Get "media/icon/arxiv.svg" | fingerprint).RelPermalink }}" alt="">
+              </a>
+            {{ end }}
+            {{ if $hasPage }}
+              <a href="{{ $page }}" target="_blank" rel="noopener noreferrer" aria-label="Page" class="publication-link-icon">
+                <img src="{{ "media/icon/homepage.svg" | relURL }}" alt="Page">
+              </a>
+            {{ end }}
+            {{ if $hasCode }}
+              <a href="{{ $code }}" target="_blank" rel="noopener noreferrer" aria-label="Code" class="publication-link-icon">
+                <img src="{{ "media/icon/github.svg" | relURL }}" alt="Code">
+              </a>
+            {{ end }}
+            {{ if $hasLink }}
+              <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="Link" class="publication-link-icon">
+                <img src="{{ "media/icon/link.svg" | relURL }}" alt="Link">
+              </a>
+            {{ end }}
+          </div>
+        {{ end }}
+      </div>
     </div>
   {{ end }}
   </div>
@@ -388,29 +398,18 @@
   
   function filterPublications() {
     publicationCards.forEach(card => {
-      const cardCategory = card.getAttribute('data-category') || '';
+      const cardCategories = card.dataset.category.split(' ');
       const cardTitle = card.getAttribute('data-title') || '';
       const cardAuthors = card.getAttribute('data-authors') || '';
       const cardVenue = card.getAttribute('data-venue') || '';
+      const cardTags = card.getAttribute('data-tags') || '';
       const cardMethod = card.getAttribute('data-method') || '';
       const cardDomain = card.getAttribute('data-domain') || '';
       const cardTask = card.getAttribute('data-task') || '';
       const cardYear = card.getAttribute('data-year') || '';
       
       // Category filter
-      let categoryMatch = true;
-      if (activeFilters.category !== 'all') {
-        const knownCategories = ['conference', 'journal', 'domestic', 'patent', 'preprint'];
-        const cardCategoryLower = cardCategory.toLowerCase();
-        const filterCategoryLower = activeFilters.category.toLowerCase();
-        
-        if (filterCategoryLower === 'other') {
-          // Other: not conference, journal, domestic, patent
-          categoryMatch = !knownCategories.includes(cardCategoryLower);
-        } else {
-          categoryMatch = cardCategoryLower === filterCategoryLower;
-        }
-      }
+      const categoryMatch = activeFilters.category === 'all' || cardCategories.includes(activeFilters.category);
       
       // Search filter
       let searchMatch = true;
@@ -420,6 +419,7 @@
           cardTitle.includes(searchLower) ||
           cardAuthors.includes(searchLower) ||
           cardVenue.includes(searchLower) ||
+          cardTags.includes(searchLower) ||
           cardMethod.includes(searchLower) ||
           cardDomain.includes(searchLower) ||
           cardTask.includes(searchLower) ||

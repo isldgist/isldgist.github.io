@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 369.11 408.84">
+  <defs>
+    <mask id="label-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="369.11" height="408.84">
+      <rect width="369.11" height="408.84" fill="white"/>
+      <text x="184.555" y="310" fill="black" text-anchor="middle"
+            font-family="Arial, sans-serif" font-size="144" font-weight="700"
+            textLength="331" lengthAdjust="spacingAndGlyphs">Paper</text>
+    </mask>
+  </defs>
+  <path d="M239.6,0l-.03,73.09c-.77,10.67,12.26,25.92,22.78,25.92h73.86v69.46H32.81V39.52c0-13.52,15.58-32.19,28.33-36.35l10.8-3.18h167.67Z"/>
+  <path d="M333.82,376.86c-5.05,18.19-22.36,31.09-41.08,31.98l-218-.05c-18.26-1.7-34.51-14.09-39.54-31.93h298.62Z"/>
+  <path d="M329.83,75.05h-64.27c-.14,0-2-1.85-2-2V7.98c2.32.77,4.97,3.15,6.81,4.77,16.12,14.2,38.98,36.95,53.1,53.1,2.27,2.59,5.26,5.98,6.37,9.2Z"/>
+  <rect y="182.39" width="369.11" height="180.55" rx="31" mask="url(#label-cutout)"/>
+</svg>

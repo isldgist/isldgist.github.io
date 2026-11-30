@@ -1,6 +1,9 @@
+# Use one to three research topic slugs from data/research/ in tags.
+# Use categories for entries that appear under more than one category filter.
 # Optional link fields per publication:
 # links:
-#   paper: https://...
+#   paper: https://... (official publication)
+#   arxiv: https://arxiv.org/abs/...
 #   supp: https://...
 #   page: https://...
 #   code: https://github.com/...
@@ -18,7 +21,9 @@
   method: Multi-modal Learning
   domain: Human Motion Modeling
   task: Pose Forecasting
-  links: 
+  tags: [human-motion-modeling, computervision-ai]
+  links:
+    arxiv: https://arxiv.org/abs/2611.20076
 
 - slug: SRA-2026
   title: "SRA: Spatial Reasoning Adapter via Evolving Social Interaction Graphs for Trajectory Prediction"
@@ -37,7 +42,9 @@
   method: 
   domain: Autonomous Driving
   task: Trajectory Prediction
-  links: 
+  tags: [autonomous-driving]
+  links:
+    arxiv: https://arxiv.org/abs/2611.10506
 
 - slug: Merging-2026
   title: "Unified Prediction and Planning via Conflict-Aware Disjoint Parameter Training"
@@ -53,8 +60,10 @@
   method: Knowledge Integration
   domain: Autonomous Driving
   task: Motion Prediction & Planning
+  tags: [knowledge-integration, autonomous-driving]
   links: 
-    paper: https://arxiv.org/pdf/2607.19971
+    paper: https://link.springer.com/chapter/10.1007/978-3-032-37013-6_19
+    arxiv: https://arxiv.org/abs/2607.19971
     supp: https://dpt2026.github.io/static/pdfs/Supplementary_ECCV_2026_Unified_Prediction_and_Planning_via_Conflict_Aware_Disjoint_Parameter_Training.pdf
     page: https://dpt2026.github.io/
     code:  https://github.com/taewon-seo/disjoint-parameter-training
@@ -74,8 +83,10 @@
   method: World Model
   domain: Autonomous Driving
   task: 4D Occupancy Forecasting
+  tags: [world-model, autonomous-driving]
   links: 
     paper: https://ieeexplore.ieee.org/document/11474772
+    arxiv: https://arxiv.org/abs/2606.27644
 
 - slug: BitTP-2026
   title: "BitTP: The Lightweight Trajectory Prediction Model with BitLLM for Edge-Devices"
@@ -90,8 +101,10 @@
   method: On-Device A.I.
   domain: Autonomous Driving
   task: LLM Quantization
+  tags: [on-device-ai, autonomous-driving]
   links: 
     paper: https://openaccess.thecvf.com/content/CVPR2026F/papers/Kang_BitTP_The_Lightweight_Trajectory_Prediction_Model_with_BitLLM_for_Edge-Devices_CVPRF_2026_paper.pdf
+    arxiv: https://arxiv.org/abs/2605.29705
     supp: https://openaccess.thecvf.com/content/CVPR2026F/supplemental/Kang_BitTP_The_Lightweight_CVPRF_2026_supplemental.pdf
     page: https://mintcat98.github.io/BitTP/
     code:  https://github.com/MintCat98/BitTP
@@ -109,8 +122,10 @@
   method: Knowledge Integration
   domain: Human Motion Modeling
   task: Hand Pose Forecasting
+  tags: [human-motion-modeling, computervision-ai, knowledge-integration]
   links: 
     paper: https://openaccess.thecvf.com/content/CVPR2026F/papers/Choi_EggHand_A_Multimodal_Foundation_Model_for_Egocentric_Hand_Pose_Forecasting_CVPRF_2026_paper.pdf
+    arxiv: https://arxiv.org/abs/2605.07642
     supp: https://openaccess.thecvf.com/content/CVPR2026F/supplemental/Choi_EggHand_A_Multimodal_CVPRF_2026_supplemental.pdf
     page: https://jyoun9.github.io/EggHand/
     code:  https://github.com/JYOUN9/EggHand_Code
@@ -130,8 +145,10 @@
   method: Self-Evolving A.I.
   domain: Autonomous Driving
   task: Trajectory Prediction
+  tags: [self-evolving-ai, autonomous-driving]
   links: 
     paper: https://openaccess.thecvf.com/content/ICCV2025/papers/Park_Generative_Active_Learning_for_Long-tail_Trajectory_Prediction_via_Controllable_Diffusion_ICCV_2025_paper.pdf
+    arxiv: https://arxiv.org/abs/2507.22615
     supp: https://openaccess.thecvf.com/content/ICCV2025/supplemental/Park_Generative_Active_Learning_ICCV_2025_supplemental.pdf
 
 - slug: Interaction-Merged-2025
@@ -148,8 +165,10 @@
   method: Knowledge Integration
   domain: Autonomous Driving
   task: Motion Planning
+  tags: [knowledge-integration, autonomous-driving]
   links: 
     paper: https://openaccess.thecvf.com/content/ICCV2025/papers/Lee_Interaction-Merged_Motion_Planning_Effectively_Leveraging_Diverse_Motion_Datasets_for_Robust_ICCV_2025_paper.pdf
+    arxiv: https://arxiv.org/abs/2507.04790
     supp: https://openaccess.thecvf.com/content/ICCV2025/supplemental/Lee_Interaction-Merged_Motion_Planning_ICCV_2025_supplemental.pdf
     code: https://github.com/wooseong97/IMMP
 
@@ -166,8 +185,10 @@
   method: Self-Evolving A.I.
   domain: Robotic A.I.
   task: Motion Planning
+  tags: [robotics-ai]
   links: 
     paper: https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=11247412
+    arxiv: https://arxiv.org/abs/2507.12977
     code: https://github.com/GiwonLee00/ndro-motion-planning
 
 - slug: Knowledge-Distillation-2025
@@ -184,8 +205,10 @@
   method: Knowledge Integration
   domain: Human Motion Modeling
   task: Human Trajectory Forecasting
+  tags: [knowledge-integration, human-motion-modeling]
   links: 
     paper: https://openaccess.thecvf.com/content/CVPR2025/papers/Jeong_Multi-modal_Knowledge_Distillation-based_Human_Trajectory_Forecasting_CVPR_2025_paper.pdf
+    arxiv: https://arxiv.org/abs/2503.22201
     supp: https://openaccess.thecvf.com/content/CVPR2025/supplemental/Jeong_Multi-modal_Knowledge_Distillation-based_CVPR_2025_supplemental.pdf
     code: https://github.com/Jaewoo97/KDTF
 
@@ -202,6 +225,7 @@
   method: 
   domain: 
   task: 
+  tags: [computervision-ai]
   links: 
 
 
@@ -219,6 +243,7 @@
   method: 
   domain: Computer Vision
   task: Semantic Segmentation
+  tags: [computervision-ai]
   links: 
     paper: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482.pdf
     supp: https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06482-supp.pdf
@@ -238,8 +263,10 @@
   method: Self-Evolving A.I.
   domain: Autonomous Driving
   task: Trajectory Prediction
+  tags: [self-evolving-ai, autonomous-driving]
   links: 
     paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Park_T4P_Test-Time_Training_of_Trajectory_Prediction_via_Masked_Autoencoder_and_CVPR_2024_paper.pdf
+    arxiv: https://arxiv.org/abs/2403.10052
     supp: https://openaccess.thecvf.com/content/CVPR2024/supplemental/Park_T4P_Test-Time_Training_CVPR_2024_supplemental.pdf
     code: https://github.com/daeheepark/T4P
 
@@ -255,8 +282,10 @@
   method: 
   domain: Human Motion Modeling
   task: Multi-Agent Human Pose Forecasting
+  tags: [human-motion-modeling]
   links: 
     paper: https://openaccess.thecvf.com/content/CVPR2024/papers/Jeong_Multi-agent_Long-term_3D_Human_Pose_Forecasting_via_Interaction-aware_Trajectory_Conditioning_CVPR_2024_paper.pdf
+    arxiv: https://arxiv.org/abs/2404.05218
     supp: https://openaccess.thecvf.com/content/CVPR2024/html/Jeong_Multi-agent_Long-term_3D_Human_Pose_Forecasting_via_Interaction-aware_Trajectory_Conditioning_CVPR_2024_paper.html
     page: https://jaewoo97.github.io/t2p_/
     code: https://github.com/jaewoo97/t2p
@@ -273,8 +302,10 @@
   method: 
   domain: Autonomous Driving
   task: Trajectory Prediction
+  tags: [autonomous-driving]
   links: 
     paper: https://ojs.aaai.org/index.php/AAAI/article/view/28879
+    arxiv: https://arxiv.org/abs/2312.15906
     code: https://github.com/daeheepark/TrajSDE
     link: https://underline.io/lecture/92098-improving-transferability-for-cross-domain-trajectory-prediction-via-neural-stochastic-differential-equation
 
@@ -293,8 +324,10 @@
   method: 
   domain: Autonomous Driving
   task: Trajectory Prediction
+  tags: [autonomous-driving]
   links: 
-    paper: https://openreview.net/references/pdf?id=VEgFwcuigY
+    paper: https://openreview.net/references/pdf?id=qQaFuisLN
+    arxiv: https://arxiv.org/abs/2305.14715
 
 - slug: BIPS-2022
   title: "BIPS: Bi-modal Indoor Panorama Synthesis via Residual Depth-Aided Adversarial Learning"
@@ -311,8 +344,10 @@
   method: 
   domain: Computer Vision
   task: Bi-modal Indoor Panorama Synthesis
+  tags: [computervision-ai]
   links: 
     paper: https://www.ecva.net/papers/eccv_2022/papers_ECCV/papers/136760331.pdf
+    arxiv: https://arxiv.org/abs/2112.06179
     supp: https://www.ecva.net/papers/eccv_2022/papers_ECCV/papers/136760331-supp.pdf
     code: https://github.com/chang9711/BIPS
 
@@ -330,8 +365,9 @@
   method: 
   domain: Robotic A.I.
   task: Semantic Segmentation
+  tags: [computervision-ai]
   links: 
-    paper: https://ieeexplore.ieee.org/document/9310333
+    paper: https://openaccess.thecvf.com/content/ICCV2021/papers/Kweon_Unlocking_the_Potential_of_Ordinary_Classifier_Class-Specific_Adversarial_Erasing_Framework_ICCV_2021_paper.pdf
     supp: https://openaccess.thecvf.com/content/ICCV2021/supplemental/Kweon_Unlocking_the_Potential_ICCV_2021_supplemental.pdf
     code: https://github.com/KAIST-vilab/OC-CSE
 
@@ -341,89 +377,91 @@
     - Daehee Park
     - Yong-Hwa Park†
   venue: RA-L & ICRA
-  category: conference
+  categories: [journal, conference]
   date: 2020-12-29
   method: 
   domain: Robotic A.I.
   task: Semantic Segmentation
+  tags: [computervision-ai, robotics-ai]
   links:
+    paper: https://ieeexplore.ieee.org/document/9310333
 
-- slug: 3D-Sensor-2019
-  title: "A Scanning 3D Sensor and Its Object Recognition for Autonomous Robots"
-  authors:
-    - Joon-Oh Shin
-    - In-Gyu Jang
-    - Daehee Park 
-    - Yong-Hwa Park†
-  venue: SPIE MOEMS and Miniaturized Systems XVIII
-  category: conference
-  date: 2019-03-04
-  method: 
-  domain: Autonomous Driving
-  task: 3D object recognition
-  links: 
-    paper: https://www.spiedigitallibrary.org/conference-proceedings-of-spie/10931/109310H/A-scanning-3D-sensor-and-its-object-recognition-for-autonomous/10.1117/12.2513797.full
+# - slug: 3D-Sensor-2019
+#   title: "A Scanning 3D Sensor and Its Object Recognition for Autonomous Robots"
+#   authors:
+#     - Joon-Oh Shin
+#     - In-Gyu Jang
+#     - Daehee Park
+#     - Yong-Hwa Park†
+#   venue: SPIE MOEMS and Miniaturized Systems XVIII
+#   category: conference
+#   date: 2019-03-04
+#   method:
+#   domain: Autonomous Driving
+#   task: 3D object recognition
+#   links:
+#     paper: https://www.spiedigitallibrary.org/conference-proceedings-of-spie/10931/109310H/A-scanning-3D-sensor-and-its-object-recognition-for-autonomous/10.1117/12.2513797.full
 
-- slug: Dual-sampling-2023
-  title: "Dual-sampling Strategy for Vehicle Trajectory Prediction with Future Relation Inference"
-  authors:
-    - Daehee Park
-    - Yunseo Yang
-    - Jegyeong Cho
-    - Kukjin Yoon†
-  venue: 제35회 영상 처리 및 이해에 관한 워크샵(IPIU)
-  category: domestic
-  date: 2023-02-12
-  method: 
-  domain: 
-  task: 
-  links: 
-
-
-- slug: BIPS-2022
-  title: "BIPS: Bi-modal Indoor Panorama Synthesis via Residual Depth-aided Adversarial Learning"
-  authors:
-    - Changgyoon Oh*
-    - Wonjune Cho*
-    - Daehee Park*
-    - Yujeong Chae*
-    - Lin Wang
-    - Kuk-Jin Yoon†
-  venue: 제 34회 영상처리 및 이해에 관한 워크샵(IPIU)
-  category: domestic
-  date: 2022-12-12
-  method: 
-  domain: Computer Vision
-  task: Bi-modal Indoor Panorama Synthesis
-  links: 
-    paper: https://arxiv.org/pdf/2112.06179
+# - slug: Dual-sampling-2023
+#   title: "Dual-sampling Strategy for Vehicle Trajectory Prediction with Future Relation Inference"
+#   authors:
+#     - Daehee Park
+#     - Yunseo Yang
+#     - Jegyeong Cho
+#     - Kukjin Yoon†
+#   venue: 제35회 영상 처리 및 이해에 관한 워크샵(IPIU)
+#   category: domestic
+#   date: 2023-02-12
+#   method:
+#   domain:
+#   task:
+#   links:
 
 
-- slug: 거울-반사-2020
-  title: "실내환경에서 거울 반사에 의한 인체 인식 오류의 제거 방법"
-  authors:
-    - Daehee Park
-    - Yong-Hwa Park†
-  venue: 제15회 한국로봇종합학술대회(KRoC)
-  category: domestic
-  date: 2020-08-07
-  method: 
-  domain: Computer Vision
-  task: 3D Human Perception
-  links: 
+# - slug: BIPS-2022
+#   title: "BIPS: Bi-modal Indoor Panorama Synthesis via Residual Depth-aided Adversarial Learning"
+#   authors:
+#     - Changgyoon Oh*
+#     - Wonjune Cho*
+#     - Daehee Park*
+#     - Yujeong Chae*
+#     - Lin Wang
+#     - Kuk-Jin Yoon†
+#   venue: 제 34회 영상처리 및 이해에 관한 워크샵(IPIU)
+#   category: domestic
+#   date: 2022-12-12
+#   method:
+#   domain: Computer Vision
+#   task: Bi-modal Indoor Panorama Synthesis
+#   links:
+#     paper: https://arxiv.org/pdf/2112.06179
 
 
-- slug: False-image-identification-2020
-  title: "Electronic device and method of identifying false image of object attributable to reflection in indoor environment thereof"
-  authors:
-    - Yong-Hwa Park
-    - Daehee Park
-    - Simeneh Semegne Gulelat
-  venue: International Registration
-  category: patent
-  date: 2020-01-14
-  method: False Image Identification
-  domain: (등록) US no.11282178
-  task: 
-  links: 
-    link: https://patents.google.com/patent/US11282178B2/en
+# - slug: 거울-반사-2020
+#   title: "실내환경에서 거울 반사에 의한 인체 인식 오류의 제거 방법"
+#   authors:
+#     - Daehee Park
+#     - Yong-Hwa Park†
+#   venue: 제15회 한국로봇종합학술대회(KRoC)
+#   category: domestic
+#   date: 2020-08-07
+#   method:
+#   domain: Computer Vision
+#   task: 3D Human Perception
+#   links:
+
+
+# - slug: False-image-identification-2020
+#   title: "Electronic device and method of identifying false image of object attributable to reflection in indoor environment thereof"
+#   authors:
+#     - Yong-Hwa Park
+#     - Daehee Park
+#     - Simeneh Semegne Gulelat
+#   venue: International Registration
+#   category: patent
+#   date: 2020-01-14
+#   method: False Image Identification
+#   domain: (등록) US no.11282178
+#   task:
+#   links:
+#     link: https://patents.google.com/patent/US11282178B2/en
