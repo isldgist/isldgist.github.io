@@ -24,7 +24,10 @@
       >
     </div>
     <div class="resource-robot-divider"></div>
-    <p class="resource-robot-name">{{ .name }}</p>
+    {{/* Names are "Company Model * count", and hands add their sides, e.g. "(L, R)". The spaces
+          around the * and after a comma do not break, so " * count" stays on the line of the word
+          before it and "(L, R)" stays whole: "Inspire" / "RH5DG2 * 2" / "(L, R)" in a narrow column. */}}
+    <p class="resource-robot-name">{{ replace (replaceRE `\s*\*\s*(\d+)` "\u00a0*\u00a0${1}" .name) ", " ",\u00a0" }}</p>
     {{ range .specs }}
       <p class="resource-robot-spec">{{ . }}</p>
     {{ end }}

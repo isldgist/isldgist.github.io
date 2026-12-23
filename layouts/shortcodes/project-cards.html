@@ -117,6 +117,14 @@
   .project-duration-years {
     color: #2563eb;
     font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Phones (767px and below): the length, e.g. "(5 years)", goes to the line below the dates. */
+  @media (max-width: 767px) {
+    .project-duration-years {
+      display: block;
+    }
   }
 
   .project-duration-years-completed {
@@ -141,7 +149,7 @@
   }
 
   .dark .project-duration-years-completed {
-    color: #111827;
+    color: #f3f4f6;
   }
 
   /* Scroll animation styles */
@@ -158,8 +166,7 @@
 </style>
 
 {{ define "project-card" }}
-  {{ $itemStatus := lower (.status | default "") }}
-  {{ $isCompleted := in $itemStatus "completed" }}
+  {{ $isCompleted := .iscompleted }}
   {{ $badgeSectionName := "On-Going" }}
   {{ if $isCompleted }}
     {{ $badgeSectionName = "Completed" }}
@@ -176,6 +183,7 @@
   <div
     class="project-card bg-white dark:bg-gray-800 rounded-lg shadow-md px-6 py-5 hover:shadow-lg transition-shadow"
     data-title="{{ lower (.title | default "") }}"
+    data-order="{{ .order }}"{{ with .endmonth }} data-end="{{ . }}"{{ end }}
   >
     <h3 class="project-card-title font-semibold text-gray-900 dark:text-gray-100">
       {{ .title | default "" }}
@@ -204,7 +212,28 @@
   </div>
 {{ end }}
 
-{{ $projects := sort (site.Data.project.projects | default (slice)) "start" "desc" }}
+{{/* A project is Completed when its status says so or when its last month has passed.
+     The last month is the last MM/YYYY in its duration (e.g. 12/2030). This is decided
+     when the site is built, and the script at the bottom checks it again in the browser,
+     so a project moves to Completed on time even without a new build. */}}
+{{ $thisMonth := now.Format "200601" }}
+{{ $projects := slice }}
+{{ range $order, $item := sort (site.Data.project.projects | default (slice)) "start" "desc" }}
+  {{ $endMonth := "" }}
+  {{ with findRESubmatch `(\d{1,2})/(\d{4})` (string ($item.duration | default "")) }}
+    {{ $last := index . (sub (len .) 1) }}
+    {{ $month := index $last 1 }}
+    {{ if eq (len $month) 1 }}
+      {{ $month = print "0" $month }}
+    {{ end }}
+    {{ $endMonth = print (index $last 2) $month }}
+  {{ end }}
+  {{ $isCompleted := in (lower (string ($item.status | default ""))) "completed" }}
+  {{ if and $endMonth (lt $endMonth $thisMonth) }}
+    {{ $isCompleted = true }}
+  {{ end }}
+  {{ $projects = $projects | append (merge $item (dict "iscompleted" $isCompleted "endmonth" $endMonth "order" $order)) }}
+{{ end }}
 {{ $sections := slice "On-Going" "Completed" }}
 {{ $ongoingSubsections := slice
   (dict "key" "research" "title" "Research Projects")
@@ -216,8 +245,7 @@
     {{ range $sectionName := $sections }}
       {{ $sectionProjects := slice }}
       {{ range $projects }}
-        {{ $itemStatus := lower (.status | default "") }}
-        {{ $isCompleted := in $itemStatus "completed" }}
+        {{ $isCompleted := .iscompleted }}
         {{ if eq $sectionName "Completed" }}
           {{ if $isCompleted }}
             {{ $sectionProjects = $sectionProjects | append . }}
@@ -272,6 +300,47 @@
 </div>
 
 <script>
+(function() {
+  // Moves an On-Going project whose last month (data-end, YYYYMM) has passed to Completed,
+  // in the same order the build uses (data-order), so the page is right between builds.
+  const completedGrid = document.querySelector('.project-section[data-section-name="Completed"] .grid');
+  if (!completedGrid) return;
+
+  const today = new Date();
+  const thisMonth = today.getFullYear() * 100 + today.getMonth() + 1;
+  // Badge colors: keep them the same as in the project-card template above.
+  const ongoingBadge = ['text-blue-700', 'dark:text-blue-300', 'bg-blue-100', 'dark:bg-blue-900/30'];
+  const completedBadge = ['text-gray-700', 'dark:text-gray-300', 'bg-gray-200', 'dark:bg-gray-700/70'];
+
+  document.querySelectorAll('.project-section[data-section-name="On-Going"] .project-card[data-end]').forEach(card => {
+    if (Number(card.dataset.end) >= thisMonth) return;
+
+    const badge = card.querySelector('.project-section-badge');
+    if (badge) {
+      badge.classList.remove(...ongoingBadge);
+      badge.classList.add(...completedBadge);
+      badge.textContent = 'Completed';
+    }
+    card.querySelectorAll('.project-duration-years').forEach(span => {
+      span.classList.add('project-duration-years-completed');
+    });
+
+    const order = Number(card.dataset.order);
+    const next = Array.from(completedGrid.children).find(other => Number(other.dataset.order) > order);
+    completedGrid.insertBefore(card, next || null);
+  });
+
+  // "No projects in this section yet." shows where a section is now empty, and hides where
+  // a section has gained a project.
+  document.querySelectorAll('.project-subsection, .project-section[data-section-name="Completed"]').forEach(box => {
+    const grid = box.querySelector('.grid');
+    const empty = box.querySelector('.project-section-empty');
+    if (grid && empty) {
+      empty.classList.toggle('hidden', grid.children.length > 0);
+    }
+  });
+})();
+
 (function() {
   const projectCards = document.querySelectorAll('.project-card');
 

@@ -9,13 +9,10 @@ name:
   family: Park
   pronunciation: hyeonwoo park
   pronouns: he/him
-status:
-  icon: "☕️"
 role: M.S. Student
-bio: 
 tags:
   - Self-Evolving AI
-  - Computer Vision
+  - Trustworthy AI
 hidden_image: hyeonwoopark.jpg
 affiliations:
   - name: DGIST

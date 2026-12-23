@@ -1,8 +1,6 @@
 slug: autonomous-driving
 title: Autonomous Driving
 #category: Physical A.I.
-pair_gap: 24
-pair_side_padding: 0
 image: 
   - autonomous-driving1.gif
   - autonomous-driving2.gif

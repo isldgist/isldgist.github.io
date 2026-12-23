@@ -1,8 +1,6 @@
 slug: on-device-ai
 title: On-Device AI
 #category: Intelligent Systems
-pair_gap: 24
-pair_side_padding: 0
 description: Enabling reliable AI inference on resource-constrained devices by developing efficient model compression, adaptation, and deployment techniques for foundation models in real-world physical systems.
 image: on-device-ai.gif
 captions:

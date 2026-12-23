@@ -350,6 +350,19 @@
     max-width: 100%;
     border-radius: 0.45rem;
     display: inline-block;
+    transform-origin: 0 0;
+  }
+
+  /* Zoomed with Ctrl + wheel: the script scales the photo and clips it to its own box
+     (with the same rounded corners); drag to move it. */
+  .gallery-viewer-image.is-zoomed {
+    border-radius: 0;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .gallery-viewer-image.is-dragging {
+    cursor: grabbing;
   }
 
   .gallery-viewer-photo-page {
@@ -367,6 +380,7 @@
     line-height: 1;
     letter-spacing: 0.01em;
     backdrop-filter: blur(3px);
+    z-index: 1;
   }
 
   .dark .gallery-viewer-panel {
@@ -704,6 +718,98 @@
 
   applyFilter("all", true);
 
+  // PC: Ctrl + wheel (or a touchpad pinch) inside the popup box zooms the photo around the pointer,
+  // up to 5x, instead of zooming the browser tab; on the dark area around the box the browser zooms
+  // the tab as usual. A zoomed photo moves with a drag or the wheel; a double-click, another photo,
+  // or closing the viewer brings it back to normal size.
+  const MAX_ZOOM = 5;
+  const photoRadius = parseFloat(getComputedStyle(imageEl).borderTopLeftRadius) || 0;
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let drag = null;
+
+  function applyZoom() {
+    const w = imageEl.offsetWidth;
+    const h = imageEl.offsetHeight;
+    panX = Math.min(0, Math.max(w - w * zoom, panX));
+    panY = Math.min(0, Math.max(h - h * zoom, panY));
+    const zoomed = zoom > 1;
+    imageEl.classList.toggle("is-zoomed", zoomed);
+    imageEl.style.transform = zoomed ? "translate(" + panX + "px, " + panY + "px) scale(" + zoom + ")" : "";
+    // Only the photo's own box shows; the clip is given in the photo's scaled units.
+    imageEl.style.clipPath = zoomed
+      ? "inset(" + (-panY / zoom) + "px " + ((w * zoom + panX - w) / zoom) + "px " +
+        ((h * zoom + panY - h) / zoom) + "px " + (-panX / zoom) + "px round " + (photoRadius / zoom) + "px)"
+      : "";
+  }
+
+  function resetZoom() {
+    zoom = 1;
+    panX = 0;
+    panY = 0;
+    drag = null;
+    imageEl.classList.remove("is-dragging");
+    applyZoom();
+  }
+
+  viewer.addEventListener("wheel", function (event) {
+    if (!viewer.classList.contains("is-open")) return;
+    // Outside the popup box the wheel is left to the browser.
+    if (!event.target.closest(".gallery-viewer-panel")) return;
+    const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 400 : 1;
+    if (event.ctrlKey) {
+      event.preventDefault();
+      const frame = imageEl.parentElement.getBoundingClientRect();
+      const w = imageEl.offsetWidth;
+      const h = imageEl.offsetHeight;
+      // The point that stays still: the one under the pointer, or the nearest point of the photo.
+      const x = Math.min(w, Math.max(0, event.clientX - frame.left - imageEl.offsetLeft));
+      const y = Math.min(h, Math.max(0, event.clientY - frame.top - imageEl.offsetTop));
+      const next = Math.min(MAX_ZOOM, Math.max(1, zoom * Math.exp(-event.deltaY * unit * 0.002)));
+      panX = x - (x - panX) * next / zoom;
+      panY = y - (y - panY) * next / zoom;
+      zoom = next;
+      applyZoom();
+    } else if (zoom > 1) {
+      event.preventDefault();
+      panX -= event.deltaX * unit;
+      panY -= event.deltaY * unit;
+      applyZoom();
+    }
+  }, { passive: false });
+
+  imageEl.draggable = false;
+
+  imageEl.addEventListener("pointerdown", function (event) {
+    if (zoom <= 1 || event.button !== 0) return;
+    event.preventDefault();
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX: panX, panY: panY };
+    imageEl.setPointerCapture(event.pointerId);
+    imageEl.classList.add("is-dragging");
+  });
+
+  imageEl.addEventListener("pointermove", function (event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    panX = drag.panX + event.clientX - drag.x;
+    panY = drag.panY + event.clientY - drag.y;
+    applyZoom();
+  });
+
+  function endDrag(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    drag = null;
+    imageEl.classList.remove("is-dragging");
+  }
+
+  imageEl.addEventListener("pointerup", endDrag);
+  imageEl.addEventListener("pointercancel", endDrag);
+  imageEl.addEventListener("dblclick", resetZoom);
+
+  window.addEventListener("resize", function () {
+    if (zoom > 1) resetZoom();
+  });
+
   function renderViewer() {
     const album = albums[currentAlbum];
     if (!album || !album.images || !album.images.length) return;
@@ -718,6 +824,7 @@
     categoryEl.style.display = album.category ? "" : "none";
     dateEl.style.display = album.date ? "" : "none";
     counterEl.textContent = (currentImage + 1) + " / " + album.images.length;
+    resetZoom();
     imageEl.src = src;
     imageEl.alt = (album.title || "Gallery image") + " " + (currentImage + 1);
   }
@@ -732,6 +839,7 @@
   }
 
   function closeViewer() {
+    resetZoom();
     viewer.classList.remove("is-open");
     viewer.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";

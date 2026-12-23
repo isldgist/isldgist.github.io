@@ -1,8 +1,6 @@
 slug: computervision-ai
 title: Computer Vision & Multimodal AI
 #category: etc.
-pair_gap: 24
-pair_side_padding: 0
 description: Developing high-level scene understanding models such as semantic segmentation, object detection, and scene reconstruction for autonomous systems, robotics, and other applications.
 image: 
   - computer-vision.gif

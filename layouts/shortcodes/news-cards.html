@@ -115,10 +115,30 @@
     background-color: #84cc16;
   }
 
-  @media (max-width: 639px) {
+  /* Phones (767px and below): one column, top to bottom: photo, then date and badge on one
+     line (date on the left, badge on the right), then title and text. */
+  @media (max-width: 767px) {
     .news-card-row {
-      grid-template-columns: 12rem minmax(0, 1fr);
-      gap: 1rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
+      min-height: 0;
+    }
+
+    /* Full width on a phone held upright; at most 28rem wide when it is turned sideways. */
+    .news-card-row > img,
+    .news-card-row > .news-card-image-placeholder {
+      max-width: 28rem;
+    }
+
+    .news-card-meta {
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Phones: the list reaches 1rem from the screen edges, like the Home news cards. */
+    .news-list-grid {
+      margin-left: -1.5rem;
+      margin-right: -1.5rem;
     }
   }
 
@@ -134,6 +154,8 @@
     overflow-y: visible;
     flex: 1;
     padding-bottom: 0.75rem;
+    /* Vertical swipes scroll the page; horizontal swipes move the cards (script below). */
+    touch-action: pan-y pinch-zoom;
   }
 
   .news-grid-home {
@@ -179,6 +201,40 @@
 
   .news-home-carousel.is-static .news-home-nav {
     visibility: hidden;
+  }
+
+  /* Position dots, shown on phones only (where the arrows are hidden). */
+  .news-home-dots {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+  }
+
+  .news-home-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: #9ca3af;
+    opacity: 0.85;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .news-home-dot.is-active {
+    background: #2563eb;
+    opacity: 1;
+  }
+
+  .dark .news-home-dot {
+    background: #6b7280;
+  }
+
+  .dark .news-home-dot.is-active {
+    background: #60a5fa;
   }
 
   .news-card-home {
@@ -230,6 +286,31 @@
   @media (max-width: 767px) {
     .news-card-home {
       flex-basis: 100%;
+    }
+
+    /* Phones: swipe instead of arrows, so the cards also take the arrows' space,
+       out to 1rem from the screen edges. */
+    .news-home-carousel {
+      margin-left: -1.5rem;
+      margin-right: -1.5rem;
+    }
+
+    .news-home-nav {
+      display: none;
+    }
+
+    .news-home-dots {
+      display: flex;
+    }
+
+    /* Each card keeps its own height; the script sizes the viewport to the shown card. */
+    .news-grid-home {
+      align-items: flex-start;
+    }
+
+    .news-home-viewport {
+      overflow: hidden;
+      transition: height 0.35s ease;
     }
   }
 
@@ -363,7 +444,7 @@
         <div class="news-home-viewport">
           <div class="news-grid-home" id="news-grid">
     {{ else }}
-      <div class="grid grid-cols-1 gap-4" id="news-grid">
+      <div class="grid grid-cols-1 gap-4 news-list-grid" id="news-grid">
     {{ end }}
     {{ range $index, $item := $renderItems }}
       {{ $dateStr := $item.date | default "" }}
@@ -476,6 +557,7 @@
           <span aria-hidden="true">&#10095;</span>
         </button>
       </div>
+      <div class="news-home-dots" id="news-home-dots" aria-label="News pagination"></div>
     {{ else }}
       </div>
       {{ if gt (len $renderItems) $initialVisible }}
@@ -527,15 +609,77 @@
     });
   });
 
+  // Touch screens: the track follows the finger, and a long or quick swipe moves one card.
+  // Vertical swipes still scroll the page (touch-action on the viewport).
+  const enableSwipe = (area, track, onDrag, onRelease) => {
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let dx = 0;
+    let swiping = false;
+    let blockClick = false;
+
+    area.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' || !event.isPrimary) return;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      startTime = performance.now();
+      dx = 0;
+      swiping = false;
+    });
+
+    area.addEventListener('pointermove', event => {
+      if (event.pointerId !== pointerId) return;
+      const moveX = event.clientX - startX;
+      const moveY = event.clientY - startY;
+      if (!swiping) {
+        if (Math.abs(moveX) < 8 || Math.abs(moveX) <= Math.abs(moveY)) return;
+        swiping = true;
+        track.style.transition = 'none';
+      }
+      dx = moveX;
+      onDrag(dx);
+    });
+
+    const finish = (event, cancelled) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      if (!swiping) return;
+      swiping = false;
+      track.style.transition = '';
+      blockClick = true;
+      setTimeout(() => { blockClick = false; }, 400);
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const far = Math.abs(dx) > area.clientWidth * 0.2;
+      const quick = Math.abs(dx) > 30 && Math.abs(dx) / elapsed > 0.35;
+      onRelease(cancelled || !(far || quick) ? 0 : (dx < 0 ? 1 : -1));
+    };
+
+    area.addEventListener('pointerup', event => finish(event, false));
+    area.addEventListener('pointercancel', event => finish(event, true));
+
+    // A swipe that ends on a link or a title must not open it.
+    area.addEventListener('click', event => {
+      if (!blockClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  };
+
   const homeCarousel = document.getElementById('news-home-carousel');
   if (homeCarousel) {
+    const viewport = homeCarousel.querySelector('.news-home-viewport');
     const track = homeCarousel.querySelector('#news-grid');
     const cards = track ? Array.from(track.querySelectorAll('.news-card')) : [];
     const prevBtn = homeCarousel.querySelector('.news-home-prev');
     const nextBtn = homeCarousel.querySelector('.news-home-next');
+    const dotsWrap = document.getElementById('news-home-dots');
 
     if (track && cards.length) {
       let index = 0;
+      const dots = [];
 
       const getVisibleCount = () => {
         const w = window.innerWidth;
@@ -555,6 +699,19 @@
         return second.left - first.left;
       };
 
+      // Phones: match the viewport to the shown card, so a short card leaves no blank space.
+      const mobileQuery = window.matchMedia('(max-width: 767px)');
+      const syncViewportHeight = () => {
+        if (!viewport) return;
+        const card = cards[index];
+        if (!mobileQuery.matches || !card) {
+          viewport.style.height = '';
+          return;
+        }
+        const padBottom = parseFloat(getComputedStyle(viewport).paddingBottom) || 0;
+        viewport.style.height = Math.ceil(card.getBoundingClientRect().height + padBottom) + 'px';
+      };
+
       const updateCarousel = () => {
         const max = getMaxIndex();
         if (index > max) index = max;
@@ -563,6 +720,10 @@
         if (prevBtn) prevBtn.disabled = index <= 0;
         if (nextBtn) nextBtn.disabled = index >= max;
         homeCarousel.classList.toggle('is-static', max === 0 || step <= 0);
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle('is-active', dotIndex === index);
+        });
+        syncViewportHeight();
       };
 
       if (prevBtn) {
@@ -577,6 +738,40 @@
           index = Math.min(getMaxIndex(), index + 1);
           updateCarousel();
         });
+      }
+
+      // Phones show one card at a time, so there is one dot per card.
+      if (dotsWrap && cards.length > 1) {
+        cards.forEach((_, dotIndex) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'news-home-dot';
+          dot.setAttribute('aria-label', 'Go to news ' + (dotIndex + 1));
+          dot.addEventListener('click', () => {
+            index = dotIndex;
+            updateCarousel();
+          });
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        });
+      }
+
+      // Touch screens: swipe to move one card; past the first or last card it only
+      // follows the finger a little and springs back.
+      if (viewport) {
+        enableSwipe(viewport, track, dx => {
+          const atEnd = (index <= 0 && dx > 0) || (index >= getMaxIndex() && dx < 0);
+          const offset = atEnd ? dx / 3 : dx;
+          track.style.transform = `translateX(${-index * getStep() + offset}px)`;
+        }, direction => {
+          index = Math.min(getMaxIndex(), Math.max(0, index + direction));
+          updateCarousel();
+        });
+
+        // Card heights change when images load and when the screen is resized or rotated.
+        const cardResizeObserver = new ResizeObserver(syncViewportHeight);
+        cards.forEach(card => cardResizeObserver.observe(card));
+        mobileQuery.addEventListener('change', updateCarousel);
       }
 
       window.addEventListener('resize', updateCarousel);

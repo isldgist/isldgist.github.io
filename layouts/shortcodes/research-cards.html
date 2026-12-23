@@ -103,11 +103,19 @@
   .research-media-pair {
     width: 100%;
     display: flex;
-    justify-content: center;
+    /* Spare width is shared evenly around the two media, so they spread out on wide cards. */
+    justify-content: space-evenly;
     align-items: start;
-    gap: 0.75rem;
+    /* The smallest space between the two media; the script reads it. */
+    gap: 1.5rem;
     box-sizing: border-box;
     margin: 0 auto;
+  }
+
+  @media (max-width: 767px) {
+    .research-media-pair {
+      gap: 0.75rem;
+    }
   }
 
   .research-media-single,
@@ -122,8 +130,9 @@
     gap: 0.25rem;
   }
 
+  /* May shrink until the script has sized the media, so nothing sticks out of the card. */
   .research-media-pair .research-media-item {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
   }
 
   .research-media-frame {
@@ -176,6 +185,15 @@
 
   .dark .research-media-caption {
     color: #e5e7eb;
+  }
+
+  /* In a pair, a caption is never wider than the media above it; a long one wraps. */
+  .research-media-pair .research-media-caption {
+    width: 0;
+    min-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   /* Override all possible container classes */
@@ -249,6 +267,8 @@
   .research-carousel-viewport {
     overflow: hidden;
     border-radius: 0.75rem;
+    /* Vertical swipes scroll the page; horizontal swipes change the slide (script below). */
+    touch-action: pan-y pinch-zoom;
   }
 
   .research-carousel-track {
@@ -476,27 +496,20 @@
       max-width: 100%;
     }
 
+    /* Phones: swipe instead of arrows, so the card also takes the arrows' space,
+       out to 1rem from the screen edges. */
     section[id="research-topic"] .research-carousel {
-      width: 100%;
+      width: auto;
+      margin-left: -1rem;
+      margin-right: -1rem;
     }
 
     section[id="research-topic"] .research-carousel-main {
       max-width: 100%;
     }
 
-    section[id="research-topic"] .research-carousel-nav.prev {
-      left: calc(-2rem - 0.35rem);
-    }
-
-    section[id="research-topic"] .research-carousel-nav.next {
-      right: calc(-2rem - 0.35rem);
-    }
-
-    .research-carousel {
-      width: calc(100% - 4.2rem);
-      margin-left: auto;
-      margin-right: auto;
-      padding: 0;
+    .research-carousel-nav {
+      display: none;
     }
 
     .research-carousel-main {
@@ -510,26 +523,6 @@
 
     .research-carousel-viewport {
       transition: height 0.35s ease;
-    }
-
-    /* Fixed offset so the arrows stay put when card heights differ. */
-    .research-carousel-nav {
-      top: 6.5rem;
-      width: 2rem;
-      height: 2rem;
-    }
-
-    .research-carousel-nav-icon {
-      width: 1.05rem;
-      height: 1.05rem;
-    }
-
-    .research-carousel-nav.prev {
-      left: -2.1rem;
-    }
-
-    .research-carousel-nav.next {
-      right: -2.1rem;
     }
   }
 </style>
@@ -670,9 +663,7 @@
       {{ $pairHasCaption := $pairMeta.Get "hasCaption" }}
       <div class="w-full research-media-wrapper">
         {{ if ge (len $images) 2 }}
-          <div class="research-media-pair{{ if $pairHasCaption }} has-caption{{ else }} no-caption{{ end }}"
-               data-gap="{{ .pair_gap | default 24 }}"
-               data-side-pad="{{ .pair_side_padding | default 0 }}">
+          <div class="research-media-pair{{ if $pairHasCaption }} has-caption{{ else }} no-caption{{ end }}">
             {{ range $idx, $img := first 2 $images }}
               {{ $pairCaption := "" }}
               {{ if gt (len $captions) $idx }}
@@ -747,14 +738,10 @@
 (function() {
   const TARGET_PAIR_HEIGHT = 210;
   const CAPTION_RESERVE = 24;
-  const DEFAULT_PAIR_GAP = 24;
-  const DEFAULT_SIDE_PAD = 0;
 
-  const parseDataNumber = (value, fallback) => {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-  };
-
+  // Two media side by side get the same height: as tall as the card's width allows, at most
+  // TARGET_PAIR_HEIGHT, with the CSS gap between them. CSS shares any spare width evenly
+  // around them, so each pair spaces itself out without per-topic settings.
   const syncPairHeights = () => {
     document.querySelectorAll('.research-media-pair').forEach(pair => {
       const frames = Array.from(pair.querySelectorAll('.research-media-frame'));
@@ -772,33 +759,15 @@
       });
 
       const pairWidth = pair.clientWidth;
-      let pairGap = Math.max(0, parseDataNumber(pair.dataset.gap, DEFAULT_PAIR_GAP));
-      const sidePad = Math.max(0, parseDataNumber(pair.dataset.sidePad, DEFAULT_SIDE_PAD));
       const ratioSum = ratios.reduce((sum, value) => sum + value, 0);
       if (!pairWidth || !ratioSum) return;
 
-      const usableWidth = Math.max(0, pairWidth - (sidePad * 2));
-      if (!usableWidth) return;
-
+      const pairGap = parseFloat(getComputedStyle(pair).columnGap) || 0;
       const hasCaption = pair.classList.contains('has-caption');
       const maxPairHeight = hasCaption ? TARGET_PAIR_HEIGHT : (TARGET_PAIR_HEIGHT + CAPTION_RESERVE);
-      const targetWidthAtMaxHeight = ratioSum * maxPairHeight;
-      let targetHeight = maxPairHeight;
-      if ((targetWidthAtMaxHeight + pairGap) > usableWidth) {
-        targetHeight = (usableWidth - pairGap) / ratioSum;
-      }
-
-      if (targetHeight <= 0) {
-        pairGap = Math.max(0, Math.min(pairGap, usableWidth - 2));
-        targetHeight = (usableWidth - pairGap) / ratioSum;
-      }
-
+      // Rounded down, so the two media and the gap never come out wider than the card.
+      const targetHeight = Math.floor(Math.min(maxPairHeight, (pairWidth - pairGap) / ratioSum));
       if (!isFinite(targetHeight) || targetHeight <= 0) return;
-      if (!isFinite(pairGap) || pairGap < 0) pairGap = 0;
-
-      pair.style.paddingLeft = sidePad + 'px';
-      pair.style.paddingRight = sidePad + 'px';
-      pair.style.gap = pairGap + 'px';
 
       frames.forEach((frame, idx) => {
         const targetWidth = targetHeight * ratios[idx];
@@ -883,6 +852,65 @@
     mediaObserver.observe(img);
   });
 
+  // Touch screens: the track follows the finger, and a long or quick swipe moves one card.
+  // Vertical swipes still scroll the page (touch-action on the viewport).
+  const enableSwipe = (area, track, onDrag, onRelease) => {
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let dx = 0;
+    let swiping = false;
+    let blockClick = false;
+
+    area.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' || !event.isPrimary) return;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      startTime = performance.now();
+      dx = 0;
+      swiping = false;
+    });
+
+    area.addEventListener('pointermove', event => {
+      if (event.pointerId !== pointerId) return;
+      const moveX = event.clientX - startX;
+      const moveY = event.clientY - startY;
+      if (!swiping) {
+        if (Math.abs(moveX) < 8 || Math.abs(moveX) <= Math.abs(moveY)) return;
+        swiping = true;
+        track.style.transition = 'none';
+      }
+      dx = moveX;
+      onDrag(dx);
+    });
+
+    const finish = (event, cancelled) => {
+      if (event.pointerId !== pointerId) return;
+      pointerId = null;
+      if (!swiping) return;
+      swiping = false;
+      track.style.transition = '';
+      blockClick = true;
+      setTimeout(() => { blockClick = false; }, 400);
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const far = Math.abs(dx) > area.clientWidth * 0.2;
+      const quick = Math.abs(dx) > 30 && Math.abs(dx) / elapsed > 0.35;
+      onRelease(cancelled || !(far || quick) ? 0 : (dx < 0 ? 1 : -1));
+    };
+
+    area.addEventListener('pointerup', event => finish(event, false));
+    area.addEventListener('pointercancel', event => finish(event, true));
+
+    // A swipe that ends on a link or a title must not open it.
+    area.addEventListener('click', event => {
+      if (!blockClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  };
+
   const initResearchCarousels = () => {
     document.querySelectorAll('[data-research-carousel]').forEach(root => {
       const viewport = root.querySelector('.research-carousel-viewport');
@@ -951,6 +979,18 @@
       });
 
       render();
+
+      // Touch screens: swipe to change the slide. Past the first or last slide the card
+      // only follows the finger a little; letting go there wraps around like the arrows.
+      enableSwipe(viewport, track, dx => {
+        const atEnd = (index === 0 && dx > 0) || (index === slides.length - 1 && dx < 0);
+        const offset = atEnd ? dx / 3 : dx;
+        track.style.transform = 'translateX(calc(' + (-index * 100) + '% + ' + offset + 'px))';
+      }, direction => {
+        if (direction > 0) goNext();
+        else if (direction < 0) goPrev();
+        else render();
+      });
 
       // Card heights change when images load and when the screen is resized or rotated.
       const cardResizeObserver = new ResizeObserver(syncViewportHeight);

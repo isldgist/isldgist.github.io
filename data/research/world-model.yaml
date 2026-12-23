@@ -1,8 +1,6 @@
 slug: world-model
 title: World Model
 #category: Intelligent Systems
-pair_gap: 52
-pair_side_padding: 0
 description: Developing internal models that allow AI systems to predict, simulate, and reason about future states of the world, enabling more robust planning and decision-making under uncertainty.
 image: 
   - world-model1.gif

@@ -172,6 +172,58 @@
   .publication-categories {
     margin-left: auto;
   }
+
+  @media (max-width: 767px) {
+    /* Phones: a wider list (search, filters and cards), 1rem from the screen edges. */
+    .publication-list {
+      width: auto !important;
+      margin-left: -0.5rem !important;
+      margin-right: -0.5rem !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Phones: the badge is no longer beside the title, so the title starts at the top, with
+       about the same space above it as at the sides; a little less space at the bottom. */
+    .publication-card {
+      padding-top: 1.125rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .publication-card .publication-title {
+      margin-top: 0;
+    }
+
+    /* Phones: the Conference / Journal badge sits on its own line, left, under the title. */
+    .publication-categories {
+      flex-basis: 100%;
+      margin: 0.15rem 0 0.65rem;
+    }
+
+    /* Phones: the link icons get their own line, with a little space above; on narrow
+       screens they shrink a bit so that all of them stay on that one line. */
+    .publication-link-icons {
+      flex: 1 1 100%;
+      flex-wrap: nowrap;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .publication-link-icon {
+      flex: 0 1 3rem;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+    }
+
+    .publication-link-icon img {
+      width: min(1.5rem, 55%);
+      height: auto;
+      aspect-ratio: 1 / 1;
+    }
+  }
   
   /* Scroll animation styles */
   .publication-card,
@@ -190,7 +242,7 @@
   }
 
 </style>
-<div style="width: 100%; max-width: var(--publication-max-width); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;">
+<div class="publication-list" style="width: 100%; max-width: var(--publication-max-width); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;">
   <!-- Search Bar -->
   <div class="mb-6">
     <input 
@@ -204,8 +256,7 @@
   
   <!-- Filter by Category -->
   <div class="mb-6">
-    <span class="text-sm font-medium text-gray-700 dark:text-gray-300 mr-3">Filter by Category:</span>
-    <div class="inline-flex flex-wrap gap-2 mt-2">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
       <button class="filter-btn active" data-filter="category" data-value="all">All</button>
       <button class="filter-btn" data-filter="category" data-value="conference">Conference</button>
       <button class="filter-btn" data-filter="category" data-value="journal">Journal</button>

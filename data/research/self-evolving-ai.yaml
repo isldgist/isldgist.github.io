@@ -1,8 +1,6 @@
 slug: self-evolving-ai
 title: Self-Evolving AI
 #category: Intelligent Systems
-pair_gap: 24
-pair_side_padding: 0
 description: Building AI systems that autonomously improve through interaction with the environment, enabling continual learning, test-time adaptation, and self-refinement without human intervention.
 image: 
   - self-evolving-ai1.gif

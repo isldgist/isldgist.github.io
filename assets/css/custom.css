@@ -148,6 +148,32 @@ section#section-hero > .home-section-bg.bg-image {
   background-blend-mode: multiply !important;
 }
 
+/* Phones (767px and below): a shorter hero.
+   The photo is sized to the hero's height, so a shorter hero never crops people
+   at the top or bottom; it shows more of the photo at the sides instead.
+   The people start about 46% down the photo, so the grid keeps the title in the
+   top 46% of the hero: the hero is only as tall as the title needs, and the
+   text stays above the people's heads. */
+@media (max-width: 767px) {
+  section#section-hero {
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  section#section-hero > .hero-block-container {
+    display: grid;
+    grid-template-rows: 46fr 54fr;
+    /* Never taller than before (68vh + the old 6rem top and bottom padding),
+       e.g. on very narrow phones where the title wraps to four lines. */
+    max-height: calc(68vh + 12rem);
+  }
+
+  section#section-hero > .hero-block-container > .relative {
+    padding-top: 3rem !important;
+  }
+}
+
 #site-header .navbar > div:first-child {
   margin-left: 20px !important;
 }

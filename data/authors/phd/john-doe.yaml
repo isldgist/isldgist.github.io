@@ -10,7 +10,7 @@
 #   given: John
 #   family: Doe
 # role: PhD Student (1st Year) #option - Master Student, Intern
-# bio: Investigating machine learning applications in genomic medicine and precision medicine approaches for personalized treatment strategies.
+# bio: B.S., DGIST #Interns only, shown under the role - leave it out for other categories
 # tags:
 #   - Machine Learning
 #   - Computer Vision

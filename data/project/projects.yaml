@@ -1,9 +1,12 @@
+# A project moves from On-Going to Completed by itself once the last month of its duration
+# has passed (the second MM/YYYY, e.g. 12/2030), so keep duration as "MM/YYYY - MM/YYYY (...)".
+# Only for a project that ended early, add: status: "Completed"
+
 - title: "숙련자 시연데이터 기반 조선소 작업 특화 양팔 모바일 매니퓰레이터 및 Physical AI 작업스킬 실증 플랫폼 개발"
   duration: "08/2026 - 12/2030 (5 years)"
   program: "로봇간업기술개발산업"
   funding: "산업통상자원부"
   organization: "한국산업기술기획평가원"
-  status: "Ongoing"
   category: research
   start: "2026-08"
 
@@ -13,7 +16,6 @@
   funding: "과학기술정보통신부"
   organization: "인공지능산업융합사업단"
   infra: "H100 * 8대"
-  status: "Ongoing"
   category: gpu
   start: "2026-07"
 
@@ -23,7 +25,6 @@
   funding: "과학기술정보통신부"
   organization: "한국전자기술연구원"
   infra: "H100 * 8대"
-  status: "Ongoing"
   category: gpu
   start: "2026-07"
 
@@ -32,7 +33,6 @@
   program: "지역연계 미래모빌리티 AI융합 기술개발 공동연구"
   funding: "경상북도"
   organization: "한국전자통신연구원"
-  status: "Ongoing"
   category: research
   start: "2026-05"
 
@@ -41,7 +41,6 @@
   program: "미래유망융합기술파이오니어"
   funding: "과학기술정보통신부"
   organization: "한국연구재단"
-  status: "Ongoing"
   category: research
   start: "2026-04"
 
@@ -51,7 +50,6 @@
   funding: "한국정보통신진흥협회"
   organization: "정보통신산업진흥원"
   infra: "B200 * 16대"
-  status: "Completed"
   category: gpu
   start: "2026-05"
 
@@ -60,7 +58,6 @@
   program: "K-콘텐츠 제작 기술개발"
   funding: "문화체육관광부"
   organization: "한국콘텐츠진흥원"
-  status: "Ongoing"
   category: research
   start: "2026-04"
 
@@ -69,7 +66,6 @@
   program: "신진연구(유형B)"
   funding: "과학기술정보통신부"
   organization: "한국연구재단"
-  status: "Ongoing"
   category: research
   start: "2026-03"
 
@@ -78,7 +74,6 @@
   program: "우수신진연구(씨앗연구)"
   funding: "과학기술정보통신부"
   organization: "한국연구재단"
-  status: "Completed"
   category: research
   start: "2025-09"
 
@@ -87,7 +82,6 @@
   program: "생성AI핵심고급인재"
   funding: "과학기술정보통신부"
   organization: "정보통신기획평가원"
-  status: "Ongoing"
   category: research
   start: "2025-07"
 
@@ -96,7 +90,6 @@
   program: "글로컬랩"
   funding: "교육부"
   organization: "한국연구재단"
-  status: "Ongoing"
   category: research
   start: "2025-09"
 
@@ -105,7 +98,6 @@
   program: "AI스타펠로우십지원"
   funding: "과학기술정보통신부"
   organization: "정보통신기획평가원"
-  status: "Ongoing"
   category: research
   start: "2025-04"
 
@@ -114,7 +106,6 @@
   program: "DGIST 고유사업"
   funding: "대구경북과학기술원"
   organization: "대구경북과학기술원"
-  status: "Ongoing"
   category: research
   start: "2025-02"
 
@@ -122,7 +113,6 @@
   duration: "05/2025 - 04/2027 (2 years)"
   funding: "삼성 LSI"
   organization: "삼성 LSI"
-  status: "Ongoing"
   category: research
   start: "2025-05"
 
@@ -131,7 +121,6 @@
   program: "4대 과학기술원 InnoCORE 연구단"
   funding: "과학기술정보통신부"
   organization: "과학기술정보통신부"
-  status: "Ongoing"
   category: research
   start: "2025-07"
 
@@ -140,7 +129,6 @@
   program: "4대 과학기술원 InnoCORE 연구단"
   funding: "과학기술정보통신부"
   organization: "과학기술정보통신부"
-  status: "Ongoing"
   category: research
   start: "2025-07"
 
@@ -148,7 +136,6 @@
   duration: "02/2026 - 08/2026 (0.5 years)"
   funding: "NVIDIA"
   infra: "Pro6000 * 4대"
-  status: "Completed"
   category: gpu
   start: "2025-07"
 
@@ -156,6 +143,5 @@
   duration: "07/2025 - 12/2025 (0.5 years)"
   funding: "경북IT융합 산업기술원"
   infra: "H100 * 2대 / 20 vCPU / 150GB RAM / 40TB Storage"
-  status: "Completed"
   category: gpu
   start: "2025-07"

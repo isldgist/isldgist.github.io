@@ -202,9 +202,10 @@
     text-align: center;
   }
 
-  /* Server names and specs are too long for four columns on phones. */
+  /* Small screens and phones (640px and below): servers and robots 2 per row,
+     because names and specs are too long for four columns. */
   @media (max-width: 640px) {
-    #resources .resource-server-grid {
+    #resources .resource-robot-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

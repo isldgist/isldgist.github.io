@@ -9,13 +9,10 @@ name:
   family: Lee
   pronunciation: si hyeong lee
   pronouns: he/him
-status:
-  icon: "☕️"
 role: M.S. Student
-bio: 
 tags:
   - World Model
-  - Robotic AI
+  - Trustworthy AI
 hidden_image: sihyeonglee.jpg
 affiliations:
   - name: DGIST
