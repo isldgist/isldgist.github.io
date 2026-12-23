@@ -39,7 +39,7 @@
         - name: "Franka FR3"
           category: "Arm"
           image: "FR3.jpg"
-    - title: "Physical Arena"
+    - title: "Physical AI Robot Arena"
       robots:
         - name: "Franka FR3"
           category: "Arm"
