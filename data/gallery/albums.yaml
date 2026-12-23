@@ -1,3 +1,11 @@
+- slug: "202609-neurips"
+  title: "2026 NeurIPS"
+  folder: "202609_neurips"
+  cover: "1.jpg"
+  category: "Conference"
+  date: "2026-12-09"
+  location: "Sydney, Australia"
+
 - slug: "202609-22nd-Anniversary-Ceremony"
   title: "2026 DGIST Student Conference"
   folder: "202611_현동수상"
