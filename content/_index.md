@@ -64,6 +64,11 @@ sections:
           .dark .isl-intro-text { color: #e2e8f0; }
           .isl-intro-link { color: #1d4ed8; font-weight: 600; text-decoration: none; }
           .dark .isl-intro-link { color: #60a5fa; }
+          /* PC: a wider intro. The theme keeps a text block to a narrow reading width (about
+             525px of text); here the text may be up to 56rem (896px) wide. */
+          @media (min-width: 768px) {
+            #intro .max-w-prose { max-width: 59rem; }
+          }
         </style>
         <div style="max-width: 1200px; margin: 0 auto;">
           <p class="isl-intro-text" style="font-size: 1.1rem; line-height: 1.85; margin: 0 0 0.6rem;">

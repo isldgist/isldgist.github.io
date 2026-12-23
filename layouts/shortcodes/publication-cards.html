@@ -96,6 +96,11 @@
     transition: filter 0.18s ease, opacity 0.18s ease;
   }
 
+  /* arXiv is a wide word mark, so it gets more width than the square icons. */
+  .publication-link-icon-arxiv img {
+    width: 2rem;
+  }
+
   .publication-link-icon:hover {
     transform: translateY(-4px);
     background: rgba(59, 130, 246, 0.16);
@@ -222,6 +227,10 @@
       width: min(1.5rem, 55%);
       height: auto;
       aspect-ratio: 1 / 1;
+    }
+
+    .publication-link-icon-arxiv img {
+      width: min(2rem, 72%);
     }
   }
   
@@ -400,7 +409,7 @@
               </a>
             {{ end }}
             {{ if $hasArxiv }}
-              <a href="{{ $arxiv }}" target="_blank" rel="noopener noreferrer" aria-label="arXiv" class="publication-link-icon">
+              <a href="{{ $arxiv }}" target="_blank" rel="noopener noreferrer" aria-label="arXiv" class="publication-link-icon publication-link-icon-arxiv">
                 <img src="{{ (resources.Get "media/icon/arxiv.svg" | fingerprint).RelPermalink }}" alt="">
               </a>
             {{ end }}

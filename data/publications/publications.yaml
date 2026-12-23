@@ -61,6 +61,7 @@
   tags: [autonomous-driving]
   links:
     arxiv: https://arxiv.org/abs/2611.10506
+    code: https://www.catalyzex.com/paper/sra-spatial-reasoning-adapter-via-evolving/code
 
 - slug: Merging-2026
   title: "Unified Prediction and Planning via Conflict-Aware Disjoint Parameter Training"
